@@ -1,15 +1,625 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-brand-navy: #061a40;
+  --color-brand-blue: #0052cc;
+  --color-brand-cyan: #0ea5e9;
+  --color-brand-leaf: #15803d;
+  --color-brand-sun: #f59e0b;
+  --color-brand-orange: #f97316;
+  --color-brand-red: #ef4444;
+
+  --animate-logo-enter: logo-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-brand-fade-in: brand-fade-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  --animate-solar-flow: solar-flow 6s ease-in-out infinite;
+  --animate-solar-orbit: solar-orbit 18s linear infinite;
+  --animate-solar-orbit-reverse: solar-orbit-reverse 26s linear infinite;
+  --animate-solar-dash: solar-dash 14s linear infinite;
+
+  @keyframes logo-enter {
+    0% {
+      opacity: 0;
+      transform: translateY(6px) scale(0.9);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes brand-fade-in {
+    0% {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes solar-flow {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes solar-orbit {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes solar-orbit-reverse {
+    0% {
+      transform: rotate(360deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes solar-dash {
+    0% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -240;
+    }
+  }
+
+  @keyframes wave-slide {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes wave-crest {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes sun-glint {
+    0% {
+      transform: translateX(-140%) skewX(-22deg);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.55;
+    }
+    70% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: translateX(240%) skewX(-22deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes panel-glide {
+    0%, 100% {
+      transform: perspective(700px) rotateY(-4deg) translateY(0px);
+    }
+    50% {
+      transform: perspective(700px) rotateY(4deg) translateY(-5px);
+    }
+  }
+}
+
+.solar-gradient-flow {
+  background-size: 200% 100%;
+  animation: var(--animate-solar-flow);
+}
+
+.synsolarise-border-flow {
+  background-size: 220% 220%;
+  animation: var(--animate-solar-flow);
+}
+
+.animate-wave-slide {
+  animation: wave-slide 3.2s linear infinite;
+}
+
+.animate-wave-slide-slow {
+  animation: wave-slide 5s linear infinite reverse;
+}
+
+.animate-sun-glint {
+  animation: sun-glint 3.2s ease-in-out infinite;
+}
+
+.animate-panel-glide {
+  animation: panel-glide 4.2s ease-in-out infinite;
+}
+
+@keyframes solar-corona-pulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.animate-solar-corona {
+  animation: solar-corona-pulse 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Official Synsolarise Logo-Synced Canvas (#061A40 Navy · #0052CC Cobalt · #0EA5E9 PV Cyan · #22C55E Eco Leaf · #FACC15-#F97316-#EF4444 Sunburst Arc) */
+.synsolarise-canvas-bg {
+  background-color: #f6f9ff;
+  background-image:
+    radial-gradient(54% 34% at 50% 0%, rgba(250, 204, 21, 0.085) 0%, rgba(249, 115, 22, 0.045) 45%, transparent 74%),
+    radial-gradient(58% 40% at 8% 6%, rgba(0, 82, 204, 0.075) 0%, rgba(14, 165, 233, 0.045) 48%, transparent 74%),
+    radial-gradient(50% 36% at 92% 10%, rgba(34, 197, 94, 0.065) 0%, transparent 72%),
+    radial-gradient(70% 45% at 50% 100%, rgba(6, 26, 64, 0.035) 0%, transparent 72%);
+}
+
+.dark .synsolarise-canvas-bg {
+  background-color: #051026;
+  background-image:
+    radial-gradient(52% 32% at 50% 0%, rgba(249, 115, 22, 0.11) 0%, rgba(250, 204, 21, 0.06) 45%, transparent 72%),
+    radial-gradient(60% 42% at 10% 6%, rgba(0, 82, 204, 0.24) 0%, rgba(14, 165, 233, 0.12) 48%, transparent 74%),
+    radial-gradient(52% 36% at 90% 12%, rgba(34, 197, 94, 0.13) 0%, transparent 72%),
+    radial-gradient(75% 42% at 50% 100%, rgba(14, 165, 233, 0.08) 0%, transparent 72%);
+}
+
+.solar-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 82, 204, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 165, 233, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .solar-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 197, 94, 0.045) 1px, transparent 1px);
+}
+
+.perf-paused,
+.perf-paused * {
+  animation-play-state: paused !important;
+}
+
+@layer components {
+  .btn-whatsapp-premium,
+  .btn-solar-primary,
+  .btn-solar-amber,
+  .btn-cobalt-glow,
+  .btn-crimson-glow,
+  .btn-glass-premium,
+  .btn-glass-dark {
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms ease,
+      background 200ms ease,
+      color 160ms ease;
+    will-change: transform;
+  }
+
+  .btn-whatsapp-premium::after,
+  .btn-solar-primary::after,
+  .btn-solar-amber::after,
+  .btn-cobalt-glow::after,
+  .btn-crimson-glow::after,
+  .btn-glass-premium::after,
+  .btn-glass-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.34) 48%,
+      transparent 78%
+    );
+    transform: translateX(-135%);
+    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .btn-whatsapp-premium:hover::after,
+  .btn-solar-primary:hover::after,
+  .btn-solar-amber:hover::after,
+  .btn-cobalt-glow:hover::after,
+  .btn-crimson-glow:hover::after,
+  .btn-glass-premium:hover::after,
+  .btn-glass-dark:hover::after {
+    transform: translateX(135%);
+  }
+
+  .btn-whatsapp-premium:active:not(:disabled),
+  .btn-solar-primary:active:not(:disabled),
+  .btn-solar-amber:active:not(:disabled),
+  .btn-cobalt-glow:active:not(:disabled),
+  .btn-crimson-glow:active:not(:disabled),
+  .btn-glass-premium:active:not(:disabled),
+  .btn-glass-dark:active:not(:disabled) {
+    transform: translateY(0) scale(0.975);
+  }
+
+  /* Eco Leaf Green Glassmorphic WhatsApp CTA (Logo Leaves #15803D -> #22C55E) */
+  .btn-whatsapp-premium {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 52%, #22c55e 100%);
+    border: 1px solid rgba(134, 239, 172, 0.68);
+    box-shadow:
+      0 6px 20px -4px rgba(22, 163, 74, 0.48),
+      0 0 0 1px rgba(34, 197, 94, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  .btn-whatsapp-premium:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #166534 0%, #16a34a 48%, #22c55e 100%);
+    border-color: rgba(187, 247, 208, 0.92);
+    box-shadow:
+      0 12px 28px -4px rgba(34, 197, 94, 0.62),
+      0 0 18px rgba(74, 222, 128, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  }
+
+  /* Primary Leaf Green-to-PV Cyan EPC Action Button (Logo Leaves + Panel Wing Highlight) */
+  .btn-solar-primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 36%, #0284c7 100%);
+    border: 1px solid rgba(125, 211, 252, 0.6);
+    box-shadow:
+      0 6px 20px -4px rgba(2, 132, 199, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+
+  .btn-solar-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #16a34a 0%, #0ea5e9 60%, #0052cc 100%);
+    border-color: rgba(186, 230, 253, 0.88);
+    box-shadow:
+      0 12px 28px -4px rgba(14, 165, 233, 0.52),
+      0 0 18px rgba(34, 197, 94, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.46);
+  }
+
+  /* Radiant Sunburst Gold-to-Tangerine Button (Logo Sun Crown & "Future is Solar") */
+  .btn-solar-amber {
+    color: #061a40 !important;
+    background: linear-gradient(135deg, #fde047 0%, #facc15 38%, #f97316 100%);
+    border: 1px solid rgba(254, 240, 138, 0.88);
+    box-shadow:
+      0 6px 22px -4px rgba(249, 115, 22, 0.46),
+      inset 0 1px 0 rgba(255, 255, 255, 0.68);
+  }
+
+  .btn-solar-amber:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #fef08a 0%, #facc15 35%, #ea580c 100%);
+    border-color: rgba(255, 251, 235, 0.96);
+    box-shadow:
+      0 12px 30px -4px rgba(249, 115, 22, 0.62),
+      0 0 20px rgba(250, 204, 21, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  /* Deep Midnight Navy-to-Photovoltaic Cyan Glass Button (Logo Solar Panel Wings) */
+  .btn-cobalt-glow {
+    color: #ffffff;
+    background: linear-gradient(135deg, #061a40 0%, #0052cc 62%, #0ea5e9 100%);
+    border: 1px solid rgba(56, 189, 248, 0.58);
+    box-shadow:
+      0 6px 20px -4px rgba(0, 82, 204, 0.46),
+      inset 0 1px 0 rgba(186, 230, 253, 0.32);
+  }
+
+  .btn-cobalt-glow:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #09255a 0%, #0052cc 52%, #38bdf8 100%);
+    border-color: rgba(125, 211, 252, 0.9);
+    box-shadow:
+      0 10px 26px -4px rgba(14, 165, 233, 0.56),
+      0 0 16px rgba(56, 189, 248, 0.36),
+      inset 0 1px 0 rgba(224, 242, 254, 0.44);
+  }
+
+  /* Sunburst Solar Orange-to-Red Arc CTA (Logo Right Sun Flare & YouTube) */
+  .btn-crimson-glow {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #ea580c 0%, #ef4444 55%, #dc2626 100%);
+    border: 1px solid rgba(254, 215, 170, 0.65);
+    box-shadow:
+      0 6px 20px -4px rgba(239, 68, 68, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  .btn-crimson-glow:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #f97316 0%, #ef4444 52%, #b91c1c 100%);
+    border-color: rgba(254, 243, 199, 0.92);
+    box-shadow:
+      0 12px 28px -4px rgba(239, 68, 68, 0.62),
+      0 0 18px rgba(249, 115, 22, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  }
+
+  /* Adaptive Frosted Glassmorphism Secondary / Utility Button */
+  .btn-glass-premium {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(0, 82, 204, 0.26);
+    box-shadow:
+      0 4px 16px -4px rgba(6, 26, 64, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+
+  .btn-glass-premium:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(14, 165, 233, 0.62);
+    box-shadow:
+      0 8px 22px -4px rgba(0, 82, 204, 0.24),
+      0 0 12px rgba(249, 115, 22, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+
+  .dark .btn-glass-premium {
+    background: rgba(8, 24, 58, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow:
+      0 4px 18px -4px rgba(2, 6, 23, 0.58),
+      inset 0 1px 0 rgba(186, 230, 253, 0.22);
+  }
+
+  .dark .btn-glass-premium:hover:not(:disabled) {
+    background: rgba(12, 34, 78, 0.86);
+    border-color: rgba(250, 204, 21, 0.62);
+    box-shadow:
+      0 10px 24px -4px rgba(14, 165, 233, 0.34),
+      0 0 14px rgba(250, 204, 21, 0.22),
+      inset 0 1px 0 rgba(224, 242, 254, 0.34);
+  }
+
+  /* Frosted Dark-Surface Glass Button (always renders light ink on Midnight Navy glass) */
+  .btn-glass-dark {
+    color: #ffffff;
+    background: rgba(6, 26, 64, 0.62);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    box-shadow:
+      0 6px 20px -4px rgba(2, 6, 23, 0.54),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-glass-dark:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    background: rgba(0, 82, 204, 0.52);
+    border-color: rgba(250, 204, 21, 0.72);
+    box-shadow:
+      0 10px 26px -4px rgba(14, 165, 233, 0.36),
+      0 0 16px rgba(249, 115, 22, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  /* Smooth Logo-Synced Gradient Overlays for Light & Dark Cards */
+  .card-surface-gradient {
+    position: relative;
+    background-image: linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.99) 0%,
+      rgba(241, 248, 255, 0.96) 52%,
+      rgba(236, 253, 245, 0.92) 86%,
+      rgba(255, 251, 235, 0.9) 100%
+    );
+    box-shadow:
+      0 4px 18px -6px rgba(6, 26, 64, 0.09),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  .dark .card-surface-gradient {
+    background-image: linear-gradient(
+      148deg,
+      rgba(8, 24, 58, 0.96) 0%,
+      rgba(7, 25, 62, 0.94) 55%,
+      rgba(6, 36, 60, 0.92) 100%
+    );
+    box-shadow:
+      0 8px 24px -8px rgba(2, 6, 23, 0.58),
+      inset 0 1px 0 rgba(56, 189, 248, 0.16);
+  }
+
+  .card-surface-dark-gradient {
+    position: relative;
+    background-image:
+      radial-gradient(60% 70% at 50% 0%, rgba(249, 115, 22, 0.12) 0%, transparent 62%),
+      radial-gradient(62% 72% at 100% 25%, rgba(34, 197, 94, 0.14) 0%, transparent 65%),
+      radial-gradient(60% 70% at 0% 100%, rgba(14, 165, 233, 0.18) 0%, transparent 65%),
+      linear-gradient(145deg, #051026 0%, #061a40 50%, #003b99 100%);
+    box-shadow:
+      0 14px 36px -10px rgba(2, 6, 23, 0.58),
+      inset 0 1px 0 rgba(186, 230, 253, 0.18);
+  }
+
+  /* Subtle Micro-Interaction Hover Expansion & Soft Glow for Cards */
+  .card-interactive-lift {
+    transition:
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms ease;
+    will-change: transform;
+  }
+
+  .card-interactive-lift:hover {
+    transform: translateY(-3px) scale(1.006);
+    box-shadow:
+      0 14px 30px -8px rgba(0, 82, 204, 0.16),
+      0 0 0 1px rgba(16, 185, 129, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .dark .card-interactive-lift:hover {
+    box-shadow:
+      0 16px 34px -8px rgba(2, 6, 23, 0.7),
+      0 0 18px rgba(56, 189, 248, 0.16),
+      inset 0 1px 0 rgba(125, 211, 252, 0.24);
+  }
+
+  /* Gentle Micro-Interaction for Interactive Tiles, Tabs, & Selectors */
+  .interactive-tile-lift {
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .interactive-tile-lift:hover:not(:disabled) {
+    transform: translateY(-1.5px) scale(1.01);
+    box-shadow: 0 8px 18px -6px rgba(0, 82, 204, 0.18);
+  }
+
+  .dark .interactive-tile-lift:hover:not(:disabled) {
+    box-shadow:
+      0 8px 20px -6px rgba(2, 6, 23, 0.65),
+      0 0 12px rgba(56, 189, 248, 0.14);
+  }
+
+  .interactive-tile-lift:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* Cohesive Uniform Icon Frames with Logo-Synced Gradient Fill & Hover Glow */
+  .icon-frame-emerald {
+    background-image: linear-gradient(135deg, rgba(220, 252, 231, 0.96) 0%, rgba(224, 242, 254, 0.88) 100%);
+    border: 1px solid rgba(21, 128, 61, 0.3);
+    color: #15803d;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms ease;
+  }
+
+  .dark .icon-frame-emerald {
+    background-image: linear-gradient(135deg, rgba(34, 197, 94, 0.24) 0%, rgba(14, 165, 233, 0.18) 100%);
+    border: 1px solid rgba(74, 222, 128, 0.42);
+    color: #4ade80;
+  }
+
+  .icon-frame-cobalt {
+    background-image: linear-gradient(135deg, rgba(219, 234, 254, 0.96) 0%, rgba(224, 242, 254, 0.9) 100%);
+    border: 1px solid rgba(0, 82, 204, 0.28);
+    color: #0052cc;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms ease;
+  }
+
+  .dark .icon-frame-cobalt {
+    background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.26) 0%, rgba(0, 82, 204, 0.28) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.44);
+    color: #38bdf8;
+  }
+
+  .icon-frame-amber {
+    background-image: linear-gradient(135deg, rgba(254, 249, 195, 0.96) 0%, rgba(255, 237, 213, 0.9) 100%);
+    border: 1px solid rgba(249, 115, 22, 0.34);
+    color: #ea580c;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms ease;
+  }
+
+  .dark .icon-frame-amber {
+    background-image: linear-gradient(135deg, rgba(250, 204, 21, 0.24) 0%, rgba(249, 115, 22, 0.22) 100%);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #facc15;
+  }
+
+  .icon-frame-crimson {
+    background-image: linear-gradient(135deg, rgba(255, 237, 213, 0.96) 0%, rgba(254, 226, 226, 0.9) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.32);
+    color: #dc2626;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 160ms ease;
+  }
+
+  .dark .icon-frame-crimson {
+    background-image: linear-gradient(135deg, rgba(249, 115, 22, 0.24) 0%, rgba(239, 68, 68, 0.22) 100%);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+
+  .group:hover .icon-frame-emerald,
+  .card-interactive-lift:hover .icon-frame-emerald {
+    transform: scale(1.07);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.24);
+  }
+
+  .group:hover .icon-frame-cobalt,
+  .card-interactive-lift:hover .icon-frame-cobalt {
+    transform: scale(1.07);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.24);
+  }
+
+  .group:hover .icon-frame-amber,
+  .card-interactive-lift:hover .icon-frame-amber {
+    transform: scale(1.07);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
+  }
+
+  .group:hover .icon-frame-crimson,
+  .card-interactive-lift:hover .icon-frame-crimson {
+    transform: scale(1.07);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.24);
+  }
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+  }
+
+  button:not(:disabled) {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.985);
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -25,10 +635,46 @@
     html {
       scroll-behavior: auto;
     }
+    .btn-whatsapp-premium::after,
+    .btn-solar-primary::after,
+    .btn-solar-amber::after,
+    .btn-cobalt-glow::after,
+    .btn-crimson-glow::after,
+    .btn-glass-premium::after,
+    .btn-glass-dark::after {
+      display: none !important;
+    }
+    .card-interactive-lift:hover,
+    .interactive-tile-lift:hover:not(:disabled),
+    .group:hover .icon-frame-emerald,
+    .group:hover .icon-frame-cobalt,
+    .group:hover .icon-frame-amber,
+    .group:hover .icon-frame-crimson,
+    .card-interactive-lift:hover .icon-frame-emerald,
+    .card-interactive-lift:hover .icon-frame-cobalt,
+    .card-interactive-lift:hover .icon-frame-amber,
+    .card-interactive-lift:hover .icon-frame-crimson {
+      transform: none !important;
+      box-shadow: none !important;
+    }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    header,
+    button {
+      box-shadow: none !important;
+    }
+    section {
+      break-inside: avoid-page;
     }
   }
 }

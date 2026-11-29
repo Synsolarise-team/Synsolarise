@@ -1,13 +1,20 @@
 import { useMemo, useState } from 'react';
-import { Check, Plus, Search, X } from 'lucide-react';
+import { Check, Minus, Plus, Search, X } from 'lucide-react';
 import {
   ACCESSORIES_CATALOG,
   ACCESSORY_CATEGORIES,
   GENERATED_IMAGES,
+  getPointDetailText,
   type AccessoryCategory,
   type AccessoryItem,
 } from '../data/synsolariseData';
+import { CompactTouchLine, PointDetailItem } from './PointDetailItem';
 import { ResilientImage } from './ResilientImage';
+import { SectionHeadline } from './SectionHeadline';
+import {
+  SmartEquipmentIcon,
+  resolveAccessoryIconKind,
+} from './SmartEquipmentIcon';
 
 interface AccessoriesCatalogProps {
   selectedAccessoryIds: string[];
@@ -23,6 +30,12 @@ export function AccessoriesCatalog({
   const [activeCategory, setActiveCategory] = useState<AccessoryCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [inspectedItem, setInspectedItem] = useState<AccessoryItem | null>(null);
+  const [expandedIds, setExpandedIds] = useState<string[]>([
+    'ac-and-dc-cables',
+    'ac-circuit-breakers',
+    'surge-protection-devices',
+    'fire-safety-equipment',
+  ]);
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -38,37 +51,58 @@ export function AccessoriesCatalog({
     });
   }, [activeCategory, searchQuery]);
 
+  const allExpanded =
+    filteredItems.length > 0 &&
+    filteredItems.every((item) => expandedIds.includes(item.id));
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleAll = () => {
+    if (allExpanded) {
+      setExpandedIds([]);
+    } else {
+      setExpandedIds(filteredItems.map((i) => i.id));
+    }
+  };
+
   return (
-    <section id="accessories" className="bg-white border-b border-slate-200 py-16 lg:py-24">
+    <section
+      id="accessories"
+      className="bg-white dark:bg-[#071426] border-b border-slate-200 dark:border-sky-400/20 py-14 lg:py-20 transition-colors duration-200"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Asymmetric Intro + Technical Panel Photography */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch pb-12 border-b border-slate-200">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch pb-10 border-b border-slate-200 dark:border-sky-400/20">
           <div className="lg:col-span-7 flex flex-col justify-between">
             <div>
-              <p className="text-sm font-semibold text-emerald-700 mb-2">
-                Solar Accessories &amp; Electrical Equipment
-              </p>
-              <h2
-                className="font-display text-3xl sm:text-4xl font-bold text-[#0B1F3A] tracking-tight mb-4"
-                style={{ textWrap: 'balance' }}
+              <SectionHeadline
+                kicker="Site Installation Requirements & Accessories"
+                className="mb-4"
               >
-                Complete AC &amp; DC protection, metering, cabling, and mounting equipment.
-              </h2>
-              <p className="text-base text-slate-600 leading-relaxed max-w-2xl">
-                Reliable solar generation depends on properly rated electrical protection. We
-                supply, install, and integrate all essential solar accessories—from AC/DC circuit
-                breakers, SPDs, and distribution boxes to smart meters, earthing, and mounting
-                structures.
-              </p>
+                Essential{' '}
+                <span className="text-emerald-700 dark:text-emerald-400">
+                  AC &amp; DC wiring, breakers, SPDs
+                </span>
+                , earthing, and fire safety equipment.
+              </SectionHeadline>
+              <CompactTouchLine
+                text="Every safe solar installation requires verified site accessories: double-PVC DC cabling, full-gauge AC copper wires, MCB/MCCB breakers, surge protective devices (SPDs), copper earthing, and automated fire safety equipment. Expand any item below using + / −."
+                tone="emerald"
+                className="max-w-2xl"
+              />
             </div>
 
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-slate-200">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-slate-200 dark:border-sky-400/20">
               <div>
-                <p className="font-mono text-sm font-semibold text-[#0B1F3A]">
-                  17 Certified Equipment &amp; Safety Lines
+                <p className="font-mono text-sm font-semibold text-[#0B1F3A] dark:text-white">
+                  {ACCESSORIES_CATALOG.length} Certified Site Protection &amp; Safety Lines
                 </p>
-                <p className="text-sm text-slate-600 mt-1">
-                  Inspect technical specifications or select items to include in your quote request.
+                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                  Click + / − to inspect wiring standards or include items in your quote request.
                 </p>
               </div>
               <div className="flex sm:justify-end items-center">
@@ -76,13 +110,13 @@ export function AccessoriesCatalog({
                   <button
                     type="button"
                     onClick={onProceedToQuote}
-                    className="px-4 py-2.5 min-h-[40px] text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 tabular-nums"
+                    className="px-4 py-2.5 min-h-[40px] text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 tabular-nums"
                   >
                     Review {selectedAccessoryIds.length} Selected in Quote
                   </button>
                 ) : (
-                  <p className="text-sm text-slate-500">
-                    Click &ldquo;Add to Quote&rdquo; on any accessory below.
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Click &ldquo;Add to Quote&rdquo; on any requirement below.
                   </p>
                 )}
               </div>
@@ -90,23 +124,23 @@ export function AccessoriesCatalog({
           </div>
 
           <div className="lg:col-span-5 flex">
-            <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-[4/3] lg:aspect-auto lg:h-full min-h-[260px]">
+            <div className="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-[#0B1F3A] aspect-[4/3] lg:aspect-auto lg:h-full min-h-[250px]">
               <ResilientImage
                 src={GENERATED_IMAGES.distributionPanel}
                 alt="Pre-wired solar AC and DC distribution box showing DC isolators, MCBs, MCCB, surge protection devices, and smart meter"
-                fallbackTitle="AC & DC Electrical Protection Panel"
+                fallbackTitle="Site Installation Protection & Distribution Panel"
                 className="w-full h-full object-cover"
               />
             </div>
           </div>
         </div>
 
-        {/* Filter Controls & Search Bar */}
-        <div className="pt-8 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        {/* Filter Controls, Expand/Collapse All & Search Bar */}
+        <div className="pt-8 pb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div
             role="tablist"
-            aria-label="Filter solar accessories by category"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 border border-slate-200 rounded-lg"
+            aria-label="Filter site requirements and accessories by category"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1F3A] border border-slate-200 dark:border-sky-400/25 rounded-lg"
           >
             {ACCESSORY_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -117,10 +151,10 @@ export function AccessoriesCatalog({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(category)}
-                  className={`px-3 py-2 min-h-[38px] text-xs sm:text-sm font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ${
+                  className={`interactive-tile-lift px-3 py-2 min-h-[38px] text-xs sm:text-sm font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400 ${
                     isActive
-                      ? 'bg-[#0B1F3A] text-white'
-                      : 'text-slate-600 hover:text-[#0B1F3A] hover:bg-white'
+                      ? 'bg-[#0B1F3A] text-white dark:bg-emerald-600 dark:text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F3A] dark:hover:text-white hover:bg-white dark:hover:bg-[#0F2747]'
                   }`}
                 >
                   {category}
@@ -129,30 +163,50 @@ export function AccessoriesCatalog({
             })}
           </div>
 
-          <div className="relative w-full lg:w-72 shrink-0">
-            <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search SPD, MCCB, CT, cable..."
-              aria-label="Search solar accessories and electrical protection equipment"
-              className="w-full pl-9 pr-3 py-2 min-h-[42px] text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700"
-            />
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleAll}
+              className="btn-glass-premium interactive-tile-lift inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] rounded-full text-xs font-mono font-semibold text-[#0B1F3A] dark:text-sky-200 cursor-pointer whitespace-nowrap"
+            >
+              {allExpanded ? (
+                <>
+                  <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+                  Collapse All
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  Expand All
+                </>
+              )}
+            </button>
+
+            <div className="relative w-full sm:w-64 shrink-0">
+              <Search
+                className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search AC wire, SPD, fire ball..."
+                aria-label="Search site installation requirements and accessories"
+                className="w-full pl-9 pr-3 py-2 min-h-[42px] text-sm bg-white dark:bg-[#0B1F3A] border border-slate-300 dark:border-sky-400/30 rounded-md text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-700 dark:focus-visible:ring-emerald-400 focus:border-emerald-700"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Equipment Grid */}
+        {/* Expandable/Collapsible Protection & Accessory Items (+ / -) */}
         {filteredItems.length === 0 ? (
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-10 text-center">
-            <p className="text-base font-semibold text-[#0B1F3A]">
-              No matching electrical accessories found
+          <div className="bg-slate-50 dark:bg-[#0F2747] border border-slate-200 dark:border-sky-400/25 rounded-lg p-10 text-center">
+            <p className="text-base font-semibold text-[#0B1F3A] dark:text-white">
+              No matching electrical requirements found
             </p>
-            <p className="text-sm text-slate-600 mt-1">
-              Clear the search filter or select &ldquo;All&rdquo; to view all 17 equipment lines.
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Clear the search filter or select &ldquo;All&rdquo; to view all {ACCESSORIES_CATALOG.length} items.
             </p>
             <button
               type="button"
@@ -160,71 +214,170 @@ export function AccessoriesCatalog({
                 setActiveCategory('All');
                 setSearchQuery('');
               }}
-              className="mt-4 px-4 py-2 text-sm font-medium text-white bg-[#0B1F3A] hover:bg-slate-900 rounded-md transition-colors cursor-pointer"
+              className="mt-4 px-4 py-2 text-sm font-medium text-white bg-[#0B1F3A] hover:bg-slate-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredItems.map((item) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            {filteredItems.map((item, idx) => {
               const isSelected = selectedAccessoryIds.includes(item.id);
+              const isExpanded = expandedIds.includes(item.id);
+              const panelId = `accessory-tab-${item.id}`;
+
               return (
                 <article
                   key={item.id}
-                  className={`bg-slate-50 rounded-lg border p-6 flex flex-col justify-between transition-colors duration-150 ${
-                    isSelected ? 'border-emerald-700 bg-emerald-50/30' : 'border-slate-200 hover:border-slate-300'
+                  className={`card-surface-gradient card-interactive-lift group rounded-xl border overflow-hidden ${
+                    isSelected
+                      ? 'border-emerald-700 dark:border-emerald-400 ring-1 ring-emerald-700/20 dark:ring-emerald-400/25'
+                      : 'border-[#0B1F3A]/20 dark:border-sky-400/20 hover:border-emerald-700 dark:hover:border-emerald-400'
                   }`}
                 >
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
-                      <span>{item.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono">{item.standard}</span>
+                  {/* Accordion Header Row with + / - Control */}
+                  <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-controls={panelId}
+                      onClick={() => toggleExpanded(item.id)}
+                      className="flex-1 min-w-0 flex items-start gap-3 text-left cursor-pointer"
+                    >
+                      <span
+                        className={`w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5 ${
+                          idx % 2 === 0 ? 'icon-frame-emerald' : 'icon-frame-cobalt'
+                        }`}
+                      >
+                        <SmartEquipmentIcon
+                          kind={resolveAccessoryIconKind(item.id)}
+                          className="w-5 h-5"
+                        />
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span>{item.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono">{item.standard}</span>
+                        </div>
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1F3A] dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors mt-0.5">
+                          {item.name}
+                        </h3>
+                        <p className="font-mono text-xs font-medium text-emerald-800 dark:text-emerald-300 mt-0.5 tabular-nums">
+                          {item.ratingSpec}
+                        </p>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onToggleAccessory(item.id)}
+                        className={`interactive-tile-lift inline-flex items-center gap-1 px-3 py-2 min-h-[36px] text-xs font-semibold rounded-full whitespace-nowrap cursor-pointer ${
+                          isSelected
+                            ? 'btn-solar-primary'
+                            : 'btn-glass-premium text-[#0B1F3A] dark:text-slate-100'
+                        }`}
+                      >
+                        {isSelected ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            Added
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            Quote
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={panelId}
+                        aria-label={
+                          isExpanded ? `Collapse ${item.name}` : `Expand ${item.name}`
+                        }
+                        onClick={() => toggleExpanded(item.id)}
+                        className={`interactive-tile-lift w-9 h-9 rounded-md border inline-flex items-center justify-center shrink-0 cursor-pointer ${
+                          isExpanded
+                            ? 'bg-[#0B1F3A] text-white border-[#0B1F3A] dark:bg-emerald-600 dark:border-emerald-500'
+                            : 'bg-white dark:bg-[#08162B] text-[#0B1F3A] dark:text-sky-300 border-slate-300 dark:border-sky-400/30 hover:border-emerald-700'
+                        }`}
+                      >
+                        {isExpanded ? (
+                          <Minus className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <Plus className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
                     </div>
-
-                    <h3 className="font-display text-lg font-bold text-[#0B1F3A]">
-                      {item.name}
-                    </h3>
-
-                    <p className="font-mono text-xs font-medium text-emerald-800 mt-1.5 tabular-nums">
-                      {item.ratingSpec}
-                    </p>
-
-                    <p className="text-sm text-slate-600 leading-relaxed mt-3">{item.summary}</p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setInspectedItem(item)}
-                      className="text-xs font-semibold text-[#0B1F3A] hover:text-emerald-700 underline underline-offset-4 decoration-slate-300 hover:decoration-emerald-700 py-1.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded-sm"
+                  {/* Expanded Technical Details */}
+                  {isExpanded && (
+                    <div
+                      id={panelId}
+                      className="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-200/80 dark:border-sky-400/15 bg-white/70 dark:bg-[#08162B]/65 space-y-3"
                     >
-                      View Specifications
-                    </button>
+                      <CompactTouchLine
+                        text={item.summary}
+                        tone={idx % 2 === 0 ? 'emerald' : 'blue'}
+                      />
 
-                    <button
-                      type="button"
-                      onClick={() => onToggleAccessory(item.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 ${
-                        isSelected
-                          ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                          : 'bg-white text-[#0B1F3A] border border-slate-300 hover:bg-slate-100'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          Added to Quote
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          Add to Quote
-                        </>
-                      )}
-                    </button>
-                  </div>
+                      <ul className="pt-2 border-t border-slate-200/70 dark:border-sky-400/15 space-y-1">
+                        {item.keySpecs.map((spec, specIdx) => {
+                          const useGreen = (idx + specIdx) % 2 === 0;
+                          return (
+                            <PointDetailItem
+                              key={spec.label}
+                              compact
+                              tone={useGreen ? 'emerald' : 'blue'}
+                              label={
+                                <>
+                                  <span className="font-medium text-[#0B1F3A] dark:text-white">
+                                    {spec.label}:
+                                  </span>{' '}
+                                  <span className="font-mono tabular-nums">{spec.value}</span>
+                                </>
+                              }
+                              detailText={getPointDetailText(
+                                `${spec.label} (${spec.value})`,
+                                `${item.name} · ${item.integrationRole}`
+                              )}
+                              leadingIcon={
+                                <span
+                                  aria-hidden="true"
+                                  className={`mt-0.5 w-3.5 h-3.5 rounded-full inline-flex items-center justify-center shrink-0 border ${
+                                    useGreen
+                                      ? 'bg-emerald-700/12 border-emerald-700/40 text-emerald-700 dark:bg-emerald-500/20 dark:border-emerald-400/50 dark:text-emerald-300'
+                                      : 'bg-blue-900/10 border-blue-800/35 text-[#0B1F3A] dark:bg-sky-500/20 dark:border-sky-400/50 dark:text-sky-300'
+                                  }`}
+                                >
+                                  <Check className="w-2 h-2 stroke-[3]" />
+                                </span>
+                              }
+                            />
+                          );
+                        })}
+                      </ul>
+
+                      <div className="pt-2 border-t border-slate-200/70 dark:border-sky-400/15 flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {item.integrationRole}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setInspectedItem(item)}
+                          className="text-xs font-semibold text-[#0B1F3A] dark:text-sky-300 hover:text-emerald-700 underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          Full Datasheet
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             })}
@@ -238,59 +391,73 @@ export function AccessoriesCatalog({
           role="dialog"
           aria-modal="true"
           aria-labelledby="spec-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F3A]/65"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F3A]/65 dark:bg-black/75"
           onClick={() => setInspectedItem(null)}
         >
           <div
-            className="bg-white border border-slate-200 rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-xl"
+            className="card-surface-gradient border border-slate-200 dark:border-sky-400/30 rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs text-slate-500">
-                  {inspectedItem.category} ·{' '}
-                  <span className="font-mono">{inspectedItem.standard}</span>
-                </p>
-                <h3
-                  id="spec-modal-title"
-                  className="font-display text-2xl font-bold text-[#0B1F3A] mt-1"
-                >
-                  {inspectedItem.name}
-                </h3>
+              <div className="flex items-start gap-3">
+                <span className="icon-frame-emerald w-10 h-10 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+                  <SmartEquipmentIcon
+                    kind={resolveAccessoryIconKind(inspectedItem.id)}
+                    className="w-5 h-5"
+                  />
+                </span>
+                <div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {inspectedItem.category} ·{' '}
+                    <span className="font-mono">{inspectedItem.standard}</span>
+                  </p>
+                  <h3
+                    id="spec-modal-title"
+                    className="font-display text-2xl font-bold text-[#0B1F3A] dark:text-white mt-1"
+                  >
+                    {inspectedItem.name}
+                  </h3>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setInspectedItem(null)}
                 aria-label="Close specifications"
-                className="w-10 h-10 inline-flex items-center justify-center rounded-md text-slate-500 hover:text-[#0B1F3A] hover:bg-slate-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                className="w-10 h-10 inline-flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-[#0B1F3A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0F2747] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="font-mono text-sm font-medium text-emerald-800 mt-2 tabular-nums">
+            <p className="font-mono text-sm font-medium text-emerald-800 dark:text-emerald-300 mt-2 tabular-nums">
               {inspectedItem.ratingSpec}
             </p>
 
-            <p className="text-sm text-slate-700 leading-relaxed mt-4">{inspectedItem.summary}</p>
+            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed mt-4">
+              {inspectedItem.summary}
+            </p>
 
-            <div className="mt-5 pt-5 border-t border-slate-200">
-              <p className="text-xs font-semibold text-[#0B1F3A] mb-1">System Integration Role</p>
-              <p className="text-sm text-slate-600 leading-relaxed">
+            <div className="mt-5 pt-5 border-t border-slate-200 dark:border-sky-400/20">
+              <p className="text-xs font-semibold text-[#0B1F3A] dark:text-sky-300 mb-1">
+                System Integration Role
+              </p>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {inspectedItem.integrationRole}
               </p>
             </div>
 
-            <div className="mt-5 pt-5 border-t border-slate-200">
-              <p className="text-xs font-semibold text-[#0B1F3A] mb-3">Technical Parameters</p>
-              <dl className="divide-y divide-slate-100 border border-slate-200 rounded-md">
+            <div className="mt-5 pt-5 border-t border-slate-200 dark:border-sky-400/20">
+              <p className="text-xs font-semibold text-[#0B1F3A] dark:text-sky-300 mb-3">
+                Technical Parameters
+              </p>
+              <dl className="divide-y divide-slate-100 dark:divide-sky-400/15 border border-slate-200 dark:border-sky-400/25 rounded-md bg-white dark:bg-[#0F2747]">
                 {inspectedItem.keySpecs.map((spec) => (
                   <div
                     key={spec.label}
                     className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-sm"
                   >
-                    <dt className="text-slate-600">{spec.label}</dt>
-                    <dd className="font-mono font-medium text-[#0B1F3A] tabular-nums text-right">
+                    <dt className="text-slate-600 dark:text-slate-300">{spec.label}</dt>
+                    <dd className="font-mono font-medium text-[#0B1F3A] dark:text-white tabular-nums text-right">
                       {spec.value}
                     </dd>
                   </div>
@@ -302,7 +469,7 @@ export function AccessoriesCatalog({
               <button
                 type="button"
                 onClick={() => setInspectedItem(null)}
-                className="px-4 py-2.5 min-h-[40px] text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer"
+                className="px-4 py-2.5 min-h-[40px] text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-[#0F2747] hover:bg-slate-200 dark:hover:bg-[#133159] rounded-md transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -312,7 +479,7 @@ export function AccessoriesCatalog({
                   onToggleAccessory(inspectedItem.id);
                   setInspectedItem(null);
                 }}
-                className="px-4 py-2.5 min-h-[40px] text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-md transition-colors cursor-pointer"
+                className="px-4 py-2.5 min-h-[40px] text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors cursor-pointer"
               >
                 {selectedAccessoryIds.includes(inspectedItem.id)
                   ? 'Remove from Quote'
