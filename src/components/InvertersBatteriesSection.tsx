@@ -28,6 +28,7 @@ import {
   EQUIPMENT_PRODUCT_TYPES,
   INVERTERS_BATTERIES_CATALOG,
   SOLAR_SOLUTION_PRICE_COMPARISONS,
+  getBatteryCapacityIndicator,
   getPointDetailText,
   type DemandSpotlightPackage,
   type EquipmentBrandFilter,
@@ -538,6 +539,7 @@ export function InvertersBatteriesSection({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {featuredLithiumBatteries.map((bat) => {
               const qtyInCart = cartItems[bat.id] ?? 0;
+              const batIndicator = getBatteryCapacityIndicator(bat);
               return (
                 <article
                   key={`featured-${bat.id}`}
@@ -577,6 +579,16 @@ export function InvertersBatteriesSection({
 
                     <p className="font-mono text-[11px] text-slate-600 dark:text-slate-300 mt-1 line-clamp-1">
                       {bat.capacityRating}
+                    </p>
+                    <p
+                      title={batIndicator.tooltip}
+                      className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                    >
+                      <BatteryCharging
+                        className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{batIndicator.label}</span>
                     </p>
 
                     <div className="mt-2 pt-2 border-t border-slate-200/80 dark:border-sky-400/15 space-y-0.5">
@@ -868,16 +880,32 @@ export function InvertersBatteriesSection({
               </div>
 
               <div className="md:col-span-8 flex flex-col justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <BrandMarkLogo brand={spotlightProduct.brand} compact />
-                  <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
-                    {spotlightProduct.capacityRating}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono text-[#0052CC] dark:text-sky-300">
-                    {formatPlatformLabel(spotlightProduct.voltagePlatform)}
-                  </span>
-                </div>
+                {(() => {
+                  const spotlightIndicator = getBatteryCapacityIndicator(spotlightProduct);
+                  return (
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                      <BrandMarkLogo brand={spotlightProduct.brand} compact />
+                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                        {spotlightProduct.capacityRating}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono text-[#0052CC] dark:text-sky-300">
+                        {formatPlatformLabel(spotlightProduct.voltagePlatform)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span
+                        title={spotlightIndicator.tooltip}
+                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                      >
+                        <BatteryCharging
+                          className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{spotlightIndicator.label}</span>
+                      </span>
+                    </div>
+                  );
+                })()}
 
                 <div>
                   <h4 className="font-display text-lg sm:text-xl font-bold text-[#091E42] dark:text-white leading-snug">
@@ -978,6 +1006,7 @@ export function InvertersBatteriesSection({
                   const isExpanded = expandedProductId === item.id;
                   const isBlueAccent = idx % 2 === 0;
                   const detailPanelId = `product-accordion-${item.id}`;
+                  const capacityIndicator = getBatteryCapacityIndicator(item);
 
                   return (
                     <article
@@ -1099,14 +1128,26 @@ export function InvertersBatteriesSection({
                           </h3>
                         </button>
 
-                        {/* Capacity + Compatibility Line */}
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
-                            {item.capacityRating}
-                          </span>
-                          <span className="font-mono text-[11px] text-[#0052CC] dark:text-sky-300">
-                            {formatPlatformLabel(item.voltagePlatform)}
-                          </span>
+                        {/* Capacity + Compatibility & Lifespan / DoD Indicator */}
+                        <div className="mt-2 space-y-1.5 text-xs">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+                              {item.capacityRating}
+                            </span>
+                            <span className="font-mono text-[11px] text-[#0052CC] dark:text-sky-300">
+                              {formatPlatformLabel(item.voltagePlatform)}
+                            </span>
+                          </div>
+                          <div
+                            title={capacityIndicator.tooltip}
+                            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-800 dark:text-emerald-300"
+                          >
+                            <BatteryCharging
+                              className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{capacityIndicator.label}</span>
+                          </div>
                         </div>
 
                         {/* Late-2026 Price Comparison Box */}

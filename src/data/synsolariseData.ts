@@ -1782,6 +1782,77 @@ export const INVERTERS_BATTERIES_CATALOG: InverterBatteryProduct[] = [
   },
 ];
 
+export interface BatteryCapacityIndicator {
+  label: string;
+  tooltip: string;
+}
+
+export function getBatteryCapacityIndicator(
+  item: InverterBatteryProduct
+): BatteryCapacityIndicator {
+  const combined = `${item.capacityRating} ${item.technicalSummary} ${item.priceNote} ${item.highlights.join(' ')}`;
+
+  const cycleMatch = combined.match(/(\d{1,2},\d{3}\+?)\s*(?:deep\s+|LiFePO4\s+)?cycles?/i);
+  const dodMatch = combined.match(/(\d{2}(?:[–-]\d{2})?%)\s*DoD/i);
+  const warrantyYearMatch = combined.match(/(\d{1,2}-Yr|\d{1,2}\s*Years?)/i);
+
+  if (item.type === 'Batteries' || item.type === 'Power Banks') {
+    const cyclePart = cycleMatch
+      ? `${cycleMatch[1]} Cycles`
+      : item.capacityBand === '2.5 kWh'
+      ? '4,500+ Cycles'
+      : '6,000+ Cycles';
+    const normalizedLife = warrantyYearMatch
+      ? warrantyYearMatch[1].replace(/yr/i, 'Yr')
+      : null;
+    const dodPart = dodMatch
+      ? `${dodMatch[1]} DoD`
+      : normalizedLife
+      ? `${normalizedLife} Design Life`
+      : item.voltagePlatform === 'HV'
+      ? 'HV · 90% DoD'
+      : '80–90% DoD';
+
+    return {
+      label: `${cyclePart} · ${dodPart}`,
+      tooltip: `Battery lifespan & typical discharge depth: ${cyclePart}, ${dodPart}`,
+    };
+  }
+
+  if (cycleMatch) {
+    return {
+      label: `Built-in ESS · ${cycleMatch[1]} Cycles`,
+      tooltip: `Integrated LiFePO4 storage rated for ${cycleMatch[1]} cycles`,
+    };
+  }
+
+  if (item.voltagePlatform === 'HV') {
+    return {
+      label: 'HV Battery Ready · 90%+ DoD BMS',
+      tooltip: 'Supports High-Voltage LiFePO4 battery racks with smart BMS protection',
+    };
+  }
+
+  if (/12V\s*\/\s*24V/i.test(item.capacityRating)) {
+    return {
+      label: '12V/24V Battery Ready · MPPT BMS',
+      tooltip: 'Supports 12V or 24V tubular & LiFePO4 battery banks',
+    };
+  }
+
+  if (/24V\s*\/\s*48V/i.test(item.capacityRating)) {
+    return {
+      label: '24V/48V Li-Ion Ready · 80–95% DoD',
+      tooltip: 'Compatible with 24V or 48V LiFePO4 battery banks (80–95% DoD)',
+    };
+  }
+
+  return {
+    label: '48V/51.2V LiFePO4 BMS · 80–95% DoD',
+    tooltip: 'Smart BMS sync for 48V/51.2V LiFePO4 batteries rated at 80–95% DoD',
+  };
+}
+
 export const SOLAR_SOLUTION_PRICE_COMPARISONS: SolarSolutionPriceComparison[] = [
   {
     id: 'sol-3-6kw-aio',

@@ -2,9 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent,
 import {
   Camera,
   CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
   Maximize2,
   MessageCircle,
   Trash2,
+  Unlock,
   Upload,
   X,
 } from 'lucide-react';
@@ -44,6 +49,7 @@ interface SitePictureUploadSectionProps {
 }
 
 const SITE_PHOTOS_STORAGE_KEY = 'synsolarise_uploaded_site_photos_v1';
+const UPLOAD_UNLOCK_SESSION_KEY = 'synsolarise_gallery_upload_unlocked_v1';
 
 const PHOTO_CATEGORIES: ('All' | SitePhotoCategory)[] = [
   'All',
@@ -345,6 +351,17 @@ export function SitePictureUploadSection({
   const [activeFilter, setActiveFilter] = useState<'All' | SitePhotoCategory>('All');
   const [inspectedPhoto, setInspectedPhoto] = useState<UploadedSitePhoto | null>(null);
 
+  const [isUploadUnlocked, setIsUploadUnlocked] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(UPLOAD_UNLOCK_SESSION_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [passcodeError, setPasscodeError] = useState('');
+
   useEffect(() => {
     if (highlightUploadSignal <= 0) return;
     setUploadHighlight(true);
@@ -374,8 +391,45 @@ export function SitePictureUploadSection({
     return allPhotos.filter((photo) => photo.category === activeFilter);
   }, [allPhotos, activeFilter]);
 
+  const handleUnlockUpload = (e: FormEvent) => {
+    e.preventDefault();
+    const normalized = passcodeInput.replace(/[\s-]/g, '').trim();
+    if (!normalized) {
+      setPasscodeError('Please enter your authorized mobile number to unlock gallery uploads.');
+      return;
+    }
+    if (normalized !== COMPANY_INFO.phoneDisplay2) {
+      setPasscodeError(
+        'Incorrect mobile number. Enter the authorized SYNSOLARISE mobile number to unlock uploads.'
+      );
+      return;
+    }
+    setPasscodeError('');
+    setPasscodeInput('');
+    setIsUploadUnlocked(true);
+    try {
+      window.sessionStorage.setItem(UPLOAD_UNLOCK_SESSION_KEY, 'true');
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  };
+
+  const handleLockUpload = () => {
+    setIsUploadUnlocked(false);
+    setStagedFiles([]);
+    setPasscodeInput('');
+    setPasscodeError('');
+    setUploadError('');
+    setUploadSuccess('');
+    try {
+      window.sessionStorage.removeItem(UPLOAD_UNLOCK_SESSION_KEY);
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  };
+
   const handleFilesSelected = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
+    if (!isUploadUnlocked || !fileList || fileList.length === 0) return;
     setUploadError('');
     setUploadSuccess('');
     setIsProcessing(true);
@@ -423,6 +477,7 @@ export function SitePictureUploadSection({
 
   const handlePublishPhotos = (e: FormEvent) => {
     e.preventDefault();
+    if (!isUploadUnlocked) return;
     setUploadError('');
     setUploadSuccess('');
 
@@ -470,6 +525,7 @@ export function SitePictureUploadSection({
   };
 
   const handleRemoveUserPhoto = (id: string) => {
+    if (!isUploadUnlocked) return;
     setUserPhotos((prev) => prev.filter((item) => item.id !== id));
     if (inspectedPhoto?.id === id) {
       setInspectedPhoto(null);
@@ -515,17 +571,114 @@ export function SitePictureUploadSection({
           </div>
         </div>
 
-        {/* Upload Workspace Card */}
-        <form
-          id="synsolarise-site-photo-upload-form"
-          ref={uploadFormRef}
-          onSubmit={handlePublishPhotos}
-          className={`card-surface-gradient border rounded-xl p-5 sm:p-6 space-y-5 transition-all duration-300 ${
-            uploadHighlight
-              ? 'border-emerald-600 dark:border-emerald-400 ring-4 ring-emerald-500/20 shadow-lg'
-              : 'border-slate-200 dark:border-sky-400/25 border-t-2 border-t-emerald-700 dark:border-t-emerald-400'
-          }`}
-        >
+        {/* Upload Workspace Card (Password Protected by Authorized Mobile Number) */}
+        {!isUploadUnlocked ? (
+          <form
+            id="synsolarise-site-photo-unlock-form"
+            onSubmit={handleUnlockUpload}
+            className={`card-surface-gradient border rounded-xl p-5 sm:p-7 transition-all duration-300 ${
+              uploadHighlight
+                ? 'border-amber-500 dark:border-amber-400 ring-4 ring-amber-500/20 shadow-lg'
+                : 'border-slate-200 dark:border-sky-400/25 border-t-2 border-t-[#091E42] dark:border-t-sky-400'
+            }`}
+          >
+            <div className="max-w-xl mx-auto text-center space-y-4">
+              <div className="mx-auto w-12 h-12 rounded-full bg-[#091E42]/10 dark:bg-sky-400/15 border border-[#091E42]/20 dark:border-sky-400/35 text-[#091E42] dark:text-sky-300 flex items-center justify-center">
+                <Lock className="w-5 h-5" aria-hidden="true" />
+              </div>
+
+              <div>
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0052CC] dark:text-sky-400">
+                  Authorized Access Required
+                </p>
+                <h3 className="font-display text-lg sm:text-xl font-bold text-[#091E42] dark:text-white mt-1">
+                  Enter Mobile Number to Unlock Gallery Uploads
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                  Uploading or removing site installation pictures is restricted to SYNSOLARISE management. Enter the authorized mobile number passcode below to continue.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                <div className="relative flex-1">
+                  <label htmlFor="gallery-upload-passcode" className="sr-only">
+                    Authorized mobile number passcode
+                  </label>
+                  <KeyRound
+                    className="w-4 h-4 text-slate-400 dark:text-sky-300/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="gallery-upload-passcode"
+                    type={showPasscode ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={passcodeInput}
+                    onChange={(e) => {
+                      setPasscodeInput(e.target.value);
+                      if (passcodeError) setPasscodeError('');
+                    }}
+                    placeholder="Enter authorized mobile number"
+                    className="w-full pl-10 pr-10 py-2.5 min-h-[44px] text-sm font-mono bg-white dark:bg-[#08162B] border border-slate-300 dark:border-sky-400/30 rounded-full text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0052CC] dark:focus:ring-sky-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode((prev) => !prev)}
+                    aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#091E42] dark:hover:text-white cursor-pointer"
+                  >
+                    {showPasscode ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-cobalt-glow inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer"
+                >
+                  <Unlock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Unlock Upload</span>
+                </button>
+              </div>
+
+              {passcodeError && (
+                <p
+                  role="alert"
+                  className="text-xs font-semibold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-500/30 rounded-lg px-3.5 py-2 text-left"
+                >
+                  {passcodeError}
+                </p>
+              )}
+            </div>
+          </form>
+        ) : (
+          <form
+            id="synsolarise-site-photo-upload-form"
+            ref={uploadFormRef}
+            onSubmit={handlePublishPhotos}
+            className={`card-surface-gradient border rounded-xl p-5 sm:p-6 space-y-5 transition-all duration-300 ${
+              uploadHighlight
+                ? 'border-emerald-600 dark:border-emerald-400 ring-4 ring-emerald-500/20 shadow-lg'
+                : 'border-slate-200 dark:border-sky-400/25 border-t-2 border-t-emerald-700 dark:border-t-emerald-400'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-sky-400/20">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                <Unlock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Authorized Upload Access Active</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLockUpload}
+                className="btn-glass-premium inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full text-xs font-semibold text-[#091E42] dark:text-sky-200 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Lock Upload</span>
+              </button>
+            </div>
           {/* Dropzone */}
           <div
             onDragOver={(e) => {
@@ -729,6 +882,7 @@ export function SitePictureUploadSection({
             </p>
           )}
         </form>
+        )}
 
         {/* Gallery Filter Tabs */}
         <div
@@ -875,7 +1029,7 @@ export function SitePictureUploadSection({
                         <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                         WhatsApp
                       </a>
-                      {photo.isUserUpload && (
+                      {photo.isUserUpload && isUploadUnlocked && (
                         <button
                           type="button"
                           onClick={() => handleRemoveUserPhoto(photo.id)}

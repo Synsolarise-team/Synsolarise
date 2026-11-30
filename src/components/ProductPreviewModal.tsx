@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  BatteryCharging,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   COMPANY_INFO,
+  getBatteryCapacityIndicator,
   type InverterBatteryProduct,
 } from '../data/synsolariseData';
 import { ResilientImage } from './ResilientImage';
@@ -91,6 +93,7 @@ export function ProductPreviewModal({
     ? productsList[(activeIndex + 1) % productsList.length]
     : null;
   const qtyInCart = cartItems[product.id] ?? 0;
+  const capacityIndicator = getBatteryCapacityIndicator(product);
 
   const handleStep = (delta: number) => {
     if (!hasPrevNext) return;
@@ -325,6 +328,16 @@ export function ProductPreviewModal({
                   </p>
                   <p className="font-mono text-xs font-bold text-[#091E42] dark:text-white mt-0.5">
                     {product.capacityRating}
+                  </p>
+                  <p
+                    title={capacityIndicator.tooltip}
+                    className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                  >
+                    <BatteryCharging
+                      className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{capacityIndicator.label}</span>
                   </p>
                 </div>
                 <div className="rounded-lg border border-slate-200 dark:border-sky-400/20 bg-slate-50 dark:bg-[#0B1F3A] px-3 py-2">
